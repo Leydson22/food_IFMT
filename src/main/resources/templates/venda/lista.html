@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendas - Restaurante</title>
+    <link rel="stylesheet" th:href="@{/produto/produtos.css}">
+</head>
+<body>
+    <h1>Vendas Registradas</h1>
+    <a th:href="@{/vendas/nova}">Nova Venda</a> |
+    <a th:href="@{/produtos}">Voltar para Produtos</a>
+
+    <p>
+        Filtrar:
+        <a th:href="@{/vendas}">Todas</a> |
+        <a th:href="@{/vendas(status='PENDENTE')}">Pendentes</a> |
+        <a th:href="@{/vendas(status='CONCLUIDA')}">Concluídas</a> |
+        <a th:href="@{/vendas(status='CANCELADA')}">Canceladas</a>
+    </p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Data/Hora</th>
+                <th>Status</th>
+                <th>Itens</th>
+                <th>Total</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="venda : ${vendas}">
+                <td th:text="${venda.id}"></td>
+                <td th:text="${#temporals.format(venda.dataHora, 'dd/MM/yyyy HH:mm')}"></td>
+                <td>
+                    <span th:text="${venda.status}"
+                          th:classappend="${venda.status.name() == 'CONCLUIDA'}
+                            ? 'status-sucesso'
+                            : (${venda.status.name() == 'CANCELADA'}
+                                ? 'status-cancelado' : 'status-pendente')">
+                    </span>
+                </td>
+                <td>
+                    <ul>
+                        <li th:each="item : ${venda.itens}">
+                            <span th:text="${item.quantidade} + 'x ' + ${item.produto.nome}"></span>
+                        </li>
+                    </ul>
+                </td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(venda.valorTotal, 1, 2)}"></td>
+                <td>
+                    <a th:href="@{/vendas/{id}(id=${venda.id})}">Ver detalhes</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes da Venda</title>
+    <link rel="stylesheet" th:href="@{/produto/produtos.css}">
+</head>
+<body>
+    <h1>Detalhes da Venda #<span th:text="${venda.id}"></span></h1>
+    <p th:if="${erro}" class="erro" th:text="${erro}"></p>
+    <p><strong>Data/Hora:</strong> <span th:text="${#temporals.format(venda.dataHora, 'dd/MM/yyyy HH:mm')}"></span></p>
+    <p><strong>Status:</strong> <span th:text="${venda.status}"></span></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                <th>Preço Unitário</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${venda.itens}">
+                <td th:text="${item.produto.nome}"></td>
+                <td th:text="${item.quantidade}"></td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(item.precoUnitario, 1, 2)}"></td>
+                <td th:text="'R$ ' + ${#numbers.formatDecimal(item.quantidade * item.precoUnitario, 1, 2)}"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>Total Geral: R$ <span th:text="${#numbers.formatDecimal(venda.valorTotal, 1, 2)}"></span></h3>
+
+    <div th:if="${venda.status.name() != 'CONCLUIDA' and venda.status.name() != 'CANCELADA'}">
+        <h2>Atualizar status</h2>
+        <form th:action="@{/vendas/{id}/status(id=${venda.id})}" method="post" class="status-actions">
+            <button th:if="${venda.status.name() == 'PENDENTE'}"
+                    type="submit"
+                    name="status"
+                    value="EM_PREPARO"
+                    class="status-em-preparo">Colocar em preparo</button>
+
+            <button th:if="${venda.status.name() == 'EM_PREPARO'}"
+                    type="submit"
+                    name="status"
+                    value="CONCLUIDA"
+                    class="status-sucesso-button">Concluir venda</button>
+
+            <button type="submit"
+                    name="status"
+                    value="CANCELADA"
+                    class="status-cancelado-button">Cancelar venda</button>
+        </form>
+    </div>
+
+    <a th:href="@{/vendas}">Voltar para Vendas</a>
+</body>
+</html>

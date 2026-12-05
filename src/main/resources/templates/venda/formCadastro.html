@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nova Venda</title>
+    <link rel="stylesheet" th:href="@{/produto/produtos.css}">
+</head>
+<body>
+    <h1>Nova Venda</h1>
+    <a th:href="@{/vendas}">Voltar para Vendas</a>
+
+    <p th:if="${erro}" class="erro" th:text="${erro}"></p>
+
+    <form th:action="@{/vendas/nova}" th:object="${venda}" method="post">
+        <div id="itens">
+            <div class="item-venda" th:each="item, linha : *{itens}">
+                <label>Produto
+                    <select th:field="*{itens[__${linha.index}__].produtoId}" required>
+                        <option value="">Selecione um produto</option>
+                        <option th:each="produto : ${produtos}"
+                                th:value="${produto.id}"
+                                th:text="${produto.nome + ' - R$ ' + #numbers.formatDecimal(produto.preco, 1, 2)}"
+                                th:data-preco="${produto.preco}">
+                        </option>
+                    </select>
+                </label>
+                <label>Quantidade
+                    <input th:field="*{itens[__${linha.index}__].quantidade}"
+                           type="number"
+                           min="1"
+                           value="1"
+                           required>
+                </label>
+                <button type="button" class="remover-item" onclick="removerItem(this)">Remover</button>
+            </div>
+        </div>
+
+        <button type="button" onclick="adicionarItem()">Adicionar produto</button>
+        <h3>Total estimado: R$ <span id="total">0,00</span></h3>
+        <button type="submit">Registrar Venda</button>
+    </form>
+
+    <script th:inline="javascript">
+        const produtos = /*[[${produtos}]]*/ [];
+
+        function formatarPreco(valor) {
+            return Number(valor).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function atualizarTotal() {
+            let total = 0;
+            document.querySelectorAll('.item-venda').forEach(function (linha) {
+                const select = linha.querySelector('select');
+                const quantidade = Number(linha.querySelector('input[type="number"]').value || 0);
+                const opcao = select.options[select.selectedIndex];
+                const preco = Number(opcao ? opcao.dataset.preco : 0);
+                total += preco * quantidade;
+            });
+            document.getElementById('total').textContent = formatarPreco(total);
+        }
+
+        function adicionarItem() {
+            const container = document.getElementById('itens');
+            const indice = container.querySelectorAll('.item-venda').length;
+            const linha = document.createElement('div');
+            linha.className = 'item-venda';
+
+            let opcoes = '<option value="">Selecione um produto</option>';
+            produtos.forEach(function (produto) {
+                opcoes += '<option value="' + produto.id + '" data-preco="' + produto.preco + '">' +
+                    produto.nome + ' - R$ ' + formatarPreco(produto.preco) +
+                    '</option>';
+            });
+
+            linha.innerHTML =
+                '<label>Produto <select name="itens[' + indice + '].produtoId" required>' + opcoes + '</select></label>' +
+                '<label>Quantidade <input name="itens[' + indice + '].quantidade" type="number" min="1" value="1" required></label>' +
+                '<button type="button" class="remover-item" onclick="removerItem(this)">Remover</button>';
+            container.appendChild(linha);
+        }
+
+        function removerItem(botao) {
+            const linhas = document.querySelectorAll('.item-venda');
+            if (linhas.length === 1) {
+                alert('A venda precisa ter pelo menos um item.');
+                return;
+            }
+            botao.closest('.item-venda').remove();
+            reindexarItens();
+            atualizarTotal();
+        }
+
+        function reindexarItens() {
+            document.querySelectorAll('.item-venda').forEach(function (linha, indice) {
+                linha.querySelector('select').name = 'itens[' + indice + '].produtoId';
+                linha.querySelector('input').name = 'itens[' + indice + '].quantidade';
+            });
+        }
+
+        document.addEventListener('change', atualizarTotal);
+        document.addEventListener('input', atualizarTotal);
+        atualizarTotal();
+    </script>
+</body>
+</html>

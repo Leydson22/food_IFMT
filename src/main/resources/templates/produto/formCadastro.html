@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Produto</title>
+    <link rel="stylesheet" th:href="@{/produto/produtos.css}">
+</head>
+<body>
+    <h1>Cadastro de Produto</h1>
+
+    <form th:action="@{/produtos}" th:object="${produto}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <div>
+            <label>Nome:</label><br>
+            <input type="text" th:field="*{nome}">
+            <span th:if="${#fields.hasErrors('nome')}"
+                  th:errors="*{nome}" style="color: red;"></span>
+        </div>
+        <br>
+
+        <div>
+            <label>Preço:</label><br>
+            <input type="number" step="0.01" th:field="*{preco}">
+            <span th:if="${#fields.hasErrors('preco')}"
+                  th:errors="*{preco}" style="color: red;"></span>
+        </div>
+        <br>
+
+        <button type="submit">Salvar</button>
+        <a th:href="@{/produtos}">Cancelar</a>
+    </form>
+</body>
+</html>
